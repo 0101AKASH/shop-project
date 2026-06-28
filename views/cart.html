@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Cart — LivinH</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fafafa;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .cart-page-header {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .cart-page-header a {
+      text-decoration: none;
+      color: #320600;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .cart-page-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    /* ── Layout ── */
+    .cart-page {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .cart-page { grid-template-columns: 1fr; }
+    }
+
+    /* ── Items panel ── */
+    .cart-items-panel {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e5e5e5;
+      overflow: hidden;
+    }
+    .cart-items-panel h2 {
+      padding: 20px 24px;
+      font-size: 18px;
+      font-weight: 600;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    /* ── Single item row ── */
+    .cart-item {
+      display: flex;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.15s;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item:hover { background: #fafafa; }
+
+    .cart-item__img {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f0f0f0;
+      flex-shrink: 0;
+    }
+    .cart-item__img-placeholder {
+      width: 96px;
+      height: 96px;
+      border-radius: 8px;
+      background: #f0f0f0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ccc;
+      font-size: 28px;
+    }
+
+    .cart-item__details { flex: 1; }
+    .cart-item__name {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .cart-item__price {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    /* Qty controls */
+    .cart-item__qty {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      width: fit-content;
+      overflow: hidden;
+    }
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      color: #333;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { background: #f0f0f0; }
+    .qty-input {
+      width: 44px;
+      height: 36px;
+      border: none;
+      border-left: 1px solid #ddd;
+      border-right: 1px solid #ddd;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      background: #fff;
+      -moz-appearance: textfield;
+    }
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .cart-item__right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .cart-item__line-price {
+      font-size: 16px;
+      font-weight: 600;
+      color: #320600;
+    }
+    .remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #999;
+      font-size: 12px;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .remove-btn:hover { color: #c00; }
+
+    /* Empty state */
+    .cart-empty {
+      padding: 60px 24px;
+      text-align: center;
+      color: #888;
+    }
+    .cart-empty .empty-icon { font-size: 56px; margin-bottom: 16px; }
+    .cart-empty h3 { font-size: 20px; font-weight: 500; margin-bottom: 8px; color: #333; }
+    .cart-empty p { font-size: 14px; margin-bottom: 24px; }
+    .continue-btn {
+      display: inline-block;
+      padding: 12px 28px;
+      background: #320600;
+      color: #fff;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .continue-btn:hover { background: #4a0a00; }
+
+    /* ── Order summary panel ── */
+    .cart-summary {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e5e5e5;
+      padding: 24px;
+      position: sticky;
+      top: 80px;
+    }
+    .cart-summary h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 12px;
+      color: #555;
+    }
+    .summary-row--total {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a1a;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 16px;
+      margin-top: 8px;
+    }
+
+    .checkout-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #320600;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.2s;
+      text-align: center;
+      text-decoration: none;
+    }
+    .checkout-btn:hover { background: #4a0a00; }
+
+    .clear-cart-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: none;
+      color: #999;
+      border: 1px solid #ddd;
+      border-radius: 50px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+    .clear-cart-btn:hover { border-color: #c00; color: #c00; }
+
+    .note {
+      font-size: 12px;
+      color: #aaa;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* Loading overlay */
+    #cart-loading {
+      text-align: center;
+      padding: 60px 24px;
+      color: #aaa;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="cart-page-header">
+    <a href="/">← Continue Shopping</a>
+    <h1>Your Cart</h1>
+    <span id="header-count" style="font-size:14px;color:#888;"></span>
+  </header>
+
+  <main class="cart-page">
+
+    <!-- Items -->
+    <div class="cart-items-panel">
+      <h2>Cart Items</h2>
+      <div id="cart-items-list">
+        <div id="cart-loading">Loading your cart…</div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <aside class="cart-summary">
+      <h2>Order Summary</h2>
+      <div class="summary-row">
+        <span>Items (<span id="s-count">0</span>)</span>
+        <span id="s-subtotal">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span style="color:#2a7a2a;font-weight:500;">FREE</span>
+      </div>
+      <div class="summary-row summary-row--total">
+        <span>Total</span>
+        <span id="s-total">₹0</span>
+      </div>
+      <a href="/checkout" class="checkout-btn">Proceed to Checkout</a>
+      <button class="clear-cart-btn" onclick="clearCart()">Clear Cart</button>
+      <p class="note">Taxes included. Free shipping on all orders.</p>
+    </aside>
+
+  </main>
+
+  <script>
+    function fmt(n) {
+      return '₹' + Number(n).toLocaleString('en-IN');
+    }
+
+    async function loadCart() {
+      const res  = await fetch('/cart.js');
+      const cart = await res.json();
+      renderCart(cart);
+    }
+
+    function renderCart(cart) {
+      const list = document.getElementById('cart-items-list');
+      const headerCount = document.getElementById('header-count');
+
+      // Summary
+      document.getElementById('s-count').textContent    = cart.item_count || 0;
+      document.getElementById('s-subtotal').textContent = fmt(cart.subtotal || 0);
+      document.getElementById('s-total').textContent    = fmt(cart.subtotal || 0);
+      headerCount.textContent = `${cart.item_count || 0} item${cart.item_count !== 1 ? 's' : ''}`;
+
+      if (!cart.items || cart.items.length === 0) {
+        list.innerHTML = `
+          <div class="cart-empty">
+            <div class="empty-icon">🛒</div>
+            <h3>Your cart is empty</h3>
+            <p>Looks like you haven't added anything yet.</p>
+            <a href="/" class="continue-btn">Shop Now</a>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = cart.items.map(item => `
+        <div class="cart-item" data-id="${item.id}">
+          ${item.image
+            ? `<img class="cart-item__img" src="${item.image}" alt="${item.title}">`
+            : `<div class="cart-item__img-placeholder">📦</div>`}
+          <div class="cart-item__details">
+            <div class="cart-item__name">${item.title || 'Product'}</div>
+            <div class="cart-item__price">${item.price_formatted || fmt(item.price || 0)} each</div>
+            <div class="cart-item__qty">
+              <button class="qty-btn" onclick="changeQty('${item.id}', ${item.quantity - 1})">−</button>
+              <input class="qty-input" type="number" value="${item.quantity}" min="0"
+                onchange="changeQty('${item.id}', parseInt(this.value))" />
+              <button class="qty-btn" onclick="changeQty('${item.id}', ${item.quantity + 1})">+</button>
+            </div>
+          </div>
+          <div class="cart-item__right">
+            <div class="cart-item__line-price">${fmt((item.price || 0) * item.quantity)}</div>
+            <button class="remove-btn" onclick="changeQty('${item.id}', 0)">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function changeQty(id, qty) {
+      await fetch('/cart/change.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, quantity: Math.max(0, qty) })
+      });
+      await loadCart();
+    }
+
+    async function clearCart() {
+      if (!confirm('Clear your entire cart?')) return;
+      await fetch('/cart/clear.js', { method: 'POST' });
+      await loadCart();
+    }
+
+    loadCart();
+  </script>
+
+</body>
+</html>
